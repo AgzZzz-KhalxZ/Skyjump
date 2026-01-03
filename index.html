@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sky Jump Ultra Audio - AgzZzz</title>
+<style>
+  :root { 
+    --primary: #00f2ff; 
+    --bg-dark: #050a0e; 
+    --gold: #ffcc00; 
+    --lava: #ff4500; 
+    --xp-color: #a855f7;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  
+  body {
+    background: #000;
+    color: white; display: flex; flex-direction: column; align-items: center;
+    min-height: 100vh; padding: 10px; overflow-x: hidden;
+  }
+
+  /* AUTH SYSTEM */
+  #auth-screen {
+    position: fixed; inset: 0; background: linear-gradient(45deg, #050a0e, #1a3c50);
+    z-index: 1000; display: flex; flex-direction: column; justify-content: center; align-items: center;
+  }
+  .auth-box { background: rgba(26, 60, 80, 0.9); padding: 30px; border-radius: 20px; border: 2px solid var(--primary); text-align: center; width: 90%; max-width: 350px; box-shadow: 0 0 30px rgba(0,242,255,0.2); }
+  input { width: 100%; padding: 12px; margin: 8px 0; border-radius: 10px; border: 1px solid var(--primary); background: #000; color: white; text-align: center; }
+
+  /* UI HEADER */
+  .header-container { width: 100%; max-width: 420px; z-index: 10; }
+  .profile-card {
+    background: rgba(255,255,255,0.05); padding: 12px; border-radius: 15px;
+    display: flex; align-items: center; gap: 12px; border: 1px solid rgba(0,255,255,0.1); margin-bottom: 10px;
+  }
+  .avatar { width: 45px; height: 45px; background: var(--primary); border-radius: 12px; color: black; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 20px; box-shadow: 0 0 15px var(--primary); }
+  
+  .xp-bar-container { width: 100%; height: 6px; background: #333; border-radius: 3px; margin-top: 5px; overflow: hidden; }
+  #xp-fill { width: 0%; height: 100%; background: var(--xp-color); transition: 0.3s; }
+
+  .stats-bar { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  .stat-box { background: rgba(0,0,0,0.6); padding: 8px; border-radius: 12px; text-align: center; border: 1px solid rgba(0,242,255,0.1); }
+  .stat-box small { font-size: 9px; opacity: 0.7; display: block; }
+
+  /* GAME BOX */
+  #game {
+    width: 100%; max-width: 420px; height: 320px;
+    background: #7ec8ff;
+    border-radius: 24px; position: relative; overflow: hidden;
+    border: 4px solid #1a3c50; transition: background 0.5s;
+  }
+  #level-tag { position: absolute; top: 15px; left: 15px; background: rgba(0,0,0,0.6); color: var(--gold); padding: 4px 12px; border-radius: 8px; font-weight: bold; font-size: 12px; z-index: 20; border: 1px solid var(--gold); }
+  
+  #player { 
+    width: 38px; height: 38px; position: absolute; left: 50px; bottom: 30px; 
+    border-radius: 10px; z-index: 10; box-shadow: 0 0 15px rgba(255,255,255,0.5);
+  }
+  
+  .spike { position: absolute; bottom: 30px; width: 0; height: 0; border-left: 15px solid transparent; border-right: 15px solid transparent; border-bottom: 35px solid #ff4444; filter: drop-shadow(0 0 5px red); }
+  #ground { position: absolute; bottom: 0; width: 100%; height: 30px; background: #2e7d32; border-top: 4px solid #4ade80; z-index: 5; }
+
+  /* BUTTONS */
+  .btn { cursor: pointer; border: none; font-weight: bold; transition: 0.2s; display: flex; align-items: center; justify-content: center; }
+  .btn-jump { width: 100%; max-width: 420px; padding: 18px; margin-top: 15px; border-radius: 15px; background: var(--primary); color: #000; font-size: 20px; box-shadow: 0 6px 0 #008b8b; }
+  .btn-jump:active { transform: translateY(4px); box-shadow: 0 2px 0 #008b8b; }
+  
+  .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 420px; margin-top: 10px; }
+  .btn-sm { padding: 12px; border-radius: 12px; font-size: 12px; }
+  .btn-reward { background: #2ecc71; color: white; }
+  .btn-shop { background: var(--gold); color: black; }
+
+  /* GUIDE SECTION */
+  .guide-container {
+    width: 100%; max-width: 420px; margin-top: 25px; 
+    background: rgba(255,255,255,0.05); padding: 20px; border-radius: 20px;
+    border: 1px dashed rgba(0,242,255,0.3);
+  }
+  .guide-title { color: var(--primary); font-size: 14px; font-weight: bold; margin-bottom: 12px; text-align: center; text-transform: uppercase; letter-spacing: 1px; }
+  .guide-item { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; font-size: 13px; color: #ccc; }
+  .guide-icon { background: rgba(0,242,255,0.1); width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--primary); flex-shrink: 0; font-size: 14px; border: 1px solid var(--primary); }
+
+  /* MODALS */
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 2000; padding: 25px; display: none; overflow-y: auto; }
+  .shop-nav { display: flex; gap: 10px; margin-bottom: 20px; }
+  .nav-btn { flex: 1; padding: 10px; background: #333; color: white; border-radius: 8px; border: none; }
+  .nav-btn.active { background: var(--primary); color: black; }
+  .shop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+  .item-card { background: #1a3c50; padding: 15px; border-radius: 18px; text-align: center; border: 2px solid transparent; transition: 0.3s; }
+  .item-card.active { border-color: var(--primary); box-shadow: 0 0 15px var(--primary); }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+  <div id="auth-screen">
+    <div class="auth-box">
+      <h1 style="color: var(--primary); margin-bottom: 5px; letter-spacing: 2px;">SKY JUMP</h1>
+      <p style="font-size: 11px; opacity: 0.6; margin-bottom: 20px;">SECURITY LOGIN SYSTEM</p>
+      <input type="text" id="username-input" placeholder="Username" maxlength="12">
+      <input type="password" id="password-input" placeholder="Password">
+      <button class="btn btn-jump" style="padding:12px; font-size:16px;" onclick="handleAuth()">MASUK / DAFTAR</button>
+      <p style="font-size: 10px; margin-top: 15px; color: #ff4444;">*Hati-hati: Salah password, akun tidak bisa diakses!</p>
+    </div>
+  </div>
+
+  <div class="header-container">
+    <div class="profile-card">
+      <div class="avatar" id="p-avatar">?</div>
+      <div style="flex-grow:1">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h4 id="p-name">Username</h4>
+          <span id="p-lvl" style="color:var(--xp-color); font-weight:bold; font-size:12px;">LVL 1</span>
+        </div>
+        <div class="xp-bar-container"><div id="xp-fill"></div></div>
+        <p id="p-id" style="font-size:10px; opacity:0.6; margin-top:5px">ID: AGZ-0000</p>
+      </div>
+      <button onclick="logout()" style="background:none; border:none; color:#ff4444; font-size:11px; cursor:pointer; font-weight:bold;">OUT</button>
+    </div>
+
+    <div class="stats-bar">
+      <div class="stat-box"><small>🪙 KOIN</small><b id="coin-val">0</b></div>
+      <div class="stat-box"><small>🏆 REKOR</small><b id="high-val">0</b></div>
+      <div class="stat-box"><small>⭐ SKOR</small><b id="score-val">0</b></div>
+    </div>
+  </div>
+
+  <div id="game">
+    <div id="level-tag">LEVEL 1</div>
+    <div id="player" style="background: cyan;"></div>
+    <div id="spike" class="spike"></div>
+    <div id="ground"></div>
+    
+    <div id="start-overlay" style="position:absolute; inset:0; background:rgba(0,0,0,0.8); display:flex; flex-direction:column; justify-content:center; align-items:center; z-index:100; backdrop-filter: blur(4px);">
+       <h2 style="margin-bottom:15px; color:var(--primary); letter-spacing:4px;">READY?</h2>
+       <button class="btn btn-jump" style="width:auto; padding:12px 50px;" onclick="startGame()">START</button>
+    </div>
+  </div>
+
+  <button class="btn btn-jump" onmousedown="jump()" ontouchstart="jump()">JUMP!</button>
+
+  <div class="action-grid">
+    <button class="btn btn-sm btn-reward" onclick="claimReward()">🎁 DAILY GIFT</button>
+    <button class="btn btn-sm btn-shop" onclick="toggleShop(true)">🛒 SHOP & MAPS</button>
+  </div>
+
+  <div class="guide-container">
+    <h3 class="guide-title">🎮 Cara Bermain</h3>
+    <div class="guide-item"><div class="guide-icon">1</div><p>Klik tombol <b>JUMP!</b> untuk melompat.</p></div>
+    <div class="guide-item"><div class="guide-icon">2</div><p>Hindari <b>Duri Merah</b> agar tidak kalah.</p></div>
+    <div class="guide-item"><div class="guide-icon">3</div><p>Beli <b>Map & Skin</b> untuk pengalaman baru.</p></div>
+  </div>
+
+  <div id="shop-modal" class="modal">
+    <h2 style="text-align: center; color: var(--gold); margin-bottom: 5px;">MARKETPLACE</h2>
+    <p style="text-align: center; margin-bottom: 20px;">Balance: 🪙 <span id="shop-coin">0</span></p>
+    <div class="shop-nav">
+      <button id="nav-skin" class="nav-btn active" onclick="switchShop('skin')">SKINS</button>
+      <button id="nav-map" class="nav-btn" onclick="switchShop('map')">MAPS</button>
+    </div>
+    <div class="shop-grid" id="shop-content"></div>
+    <button class="btn btn-jump" style="background:#ff4444; margin-top:30px; color:white;" onclick="toggleShop(false)">CLOSE</button>
+  </div>
+
+  <script>
+    // --- AUDIO SYSTEM (SYNTHETIC) ---
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    let bgMusic = null;
+
+    function playSound(freq, type, duration, vol = 0.1) {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function playJumpSound() { playSound(400, 'square', 0.2); }
+    function playBuySound() { 
+      playSound(600, 'sine', 0.1);
+      setTimeout(() => playSound(800, 'sine', 0.3), 100);
+    }
+    function playGameOverSound() { playSound(150, 'sawtooth', 0.5, 0.2); }
+
+    function startBgMusic() {
+      if (bgMusic) return;
+      bgMusic = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      bgMusic.type = 'triangle';
+      bgMusic.frequency.setValueAtTime(110, audioCtx.currentTime); 
+      gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+      bgMusic.connect(gain);
+      gain.connect(audioCtx.destination);
+      bgMusic.start();
+      
+      // Melodic loop simple
+      setInterval(() => {
+        if(isPlaying) {
+          const notes = [110, 130, 150, 110];
+          const now = audioCtx.currentTime;
+          bgMusic.frequency.exponentialRampToValueAtTime(notes[Math.floor(Date.now()/500)%4], now + 0.1);
+        }
+      }, 500);
+    }
+
+    // --- DATABASE & DATA ---
+    let user = null;
+    let database = JSON.parse(localStorage.getItem('agz_ultra_db')) || {};
+    let currentShopTab = 'skin';
+
+    const skins = [
+      { id: 'cyan', name: 'Neon Cyan', color: '#00f2ff', price: 0 },
+      { id: 'lime', name: 'Neon Lime', color: '#39ff14', price: 200 },
+      { id: 'gold', name: 'King Gold', color: '#ffcc00', price: 500 },
+      { id: 'ruby', name: 'Deep Ruby', color: '#ff0033', price: 700 }
+    ];
+
+    const maps = [
+      { id: 'day', name: 'Blue Sky', bg: '#7ec8ff', ground: '#2e7d32', price: 0 },
+      { id: 'night', name: 'Midnight', bg: '#0b132b', ground: '#1c2541', price: 1000 },
+      { id: 'lava', name: 'Volcano', bg: '#370617', ground: '#9d0208', price: 1300 },
+      { id: 'space', name: 'Galaxy', bg: '#141e30', ground: '#243b55', price: 1500 }
+    ];
+
+    // --- AUTH LOGIC ---
+    function handleAuth() {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const name = document.getElementById('username-input').value.trim().toLowerCase();
+      const pass = document.getElementById('password-input').value;
+
+      if(name.length < 3 || pass.length < 4) return alert("User min 3 & Pass min 4!");
+
+      if(database[name]) {
+        if(database[name].password === pass) {
+          user = database[name];
+        } else {
+          return alert("❌ PASSWORD SALAH!");
+        }
+      } else {
+        user = {
+          name: name, password: pass, id: "UID-" + Math.floor(1000 + Math.random() * 9000),
+          coin: 100, highScore: 0, xp: 0, lvl: 1, skin: 'cyan', map: 'day',
+          ownedSkins: ['cyan'], ownedMaps: ['day']
+        };
+      }
+      saveData();
+      document.getElementById('auth-screen').classList.add('hidden');
+      updateUI();
+      startBgMusic();
+    }
+
+    function saveData() {
+      if(user) {
+        user.lvl = Math.floor(user.xp / 500) + 1;
+        database[user.name] = user;
+      }
+      localStorage.setItem('agz_ultra_db', JSON.stringify(database));
+    }
+
+    function updateUI() {
+      if(!user) return;
+      document.getElementById('p-name').textContent = user.name.toUpperCase();
+      document.getElementById('p-id').textContent = "ID: " + user.id;
+      document.getElementById('p-avatar').textContent = user.name.charAt(0).toUpperCase();
+      document.getElementById('p-lvl').textContent = "LVL " + user.lvl;
+      document.getElementById('coin-val').textContent = user.coin;
+      document.getElementById('shop-coin').textContent = user.coin;
+      document.getElementById('high-val').textContent = user.highScore;
+      
+      const currentXP = user.xp % 500;
+      document.getElementById('xp-fill').style.width = (currentXP / 500 * 100) + "%";
+
+      const mySkin = skins.find(s => s.id === user.skin);
+      const myMap = maps.find(m => m.id === user.map);
+      
+      document.getElementById('player').style.backgroundColor = mySkin.color;
+      document.getElementById('player').style.boxShadow = `0 0 20px ${mySkin.color}`;
+      document.getElementById('game').style.background = myMap.bg;
+      document.getElementById('ground').style.background = myMap.ground;
+    }
+
+    function logout() { if(confirm("Logout?")) location.reload(); }
+
+    function claimReward() {
+      const now = new Date().toDateString();
+      if(localStorage.getItem('reward_'+user.name) === now) return alert("❌ Sudah ambil!");
+      user.coin += 100;
+      user.xp += 50;
+      localStorage.setItem('reward_'+user.name, now);
+      playBuySound();
+      saveData(); updateUI();
+    }
+
+    // --- SHOP LOGIC ---
+    function toggleShop(show) {
+      if(show) switchShop('skin');
+      document.getElementById('shop-modal').style.display = show ? 'block' : 'none';
+    }
+
+    function switchShop(type) {
+      currentShopTab = type;
+      document.getElementById('nav-skin').className = type === 'skin' ? 'nav-btn active' : 'nav-btn';
+      document.getElementById('nav-map').className = type === 'map' ? 'nav-btn active' : 'nav-btn';
+      
+      const content = document.getElementById('shop-content');
+      const items = type === 'skin' ? skins : maps;
+      const owned = type === 'skin' ? user.ownedSkins : user.ownedMaps;
+      const active = type === 'skin' ? user.skin : user.map;
+
+      content.innerHTML = items.map(item => {
+        const isOwned = owned.includes(item.id);
+        const isActive = active === item.id;
+        const colorDisplay = type === 'skin' ? item.color : item.bg;
+        return `
+          <div class="item-card ${isActive ? 'active' : ''}">
+            <div style="width:40px;height:40px;background:${colorDisplay};border-radius:8px;margin:0 auto 10px;border:2px solid white"></div>
+            <div style="font-size:11px;font-weight:bold;margin-bottom:8px">${item.name}</div>
+            <button class="btn" onclick="buyItem('${type}', '${item.id}', ${item.price})" 
+              style="width:100%;font-size:10px;padding:8px;border-radius:8px;background:${isOwned?'#2ecc71':(user.coin>=item.price?'#ffcc00':'#444')}">
+              ${isActive ? 'DIPAKAI' : (isOwned ? 'GUNAKAN' : '🪙 ' + item.price)}
+            </button>
+          </div>`;
+      }).join('');
+    }
+
+    function buyItem(type, id, price) {
+      const ownedKey = type === 'skin' ? 'ownedSkins' : 'ownedMaps';
+      const activeKey = type === 'skin' ? 'skin' : 'map';
+
+      if(user[ownedKey].includes(id)) {
+        user[activeKey] = id;
+      } else if(user.coin >= price) {
+        user.coin -= price;
+        user[ownedKey].push(id);
+        user[activeKey] = id;
+        playBuySound();
+      } else {
+        return alert("Koin tidak cukup!");
+      }
+      saveData(); updateUI(); switchShop(type);
+    }
+
+    // --- GAME ENGINE ---
+    let isPlaying = false, score = 0, level = 1, speed = 5, spikeX = -50, y = 30, vy = 0;
+    const gravity = -0.7, jumpPower = 13;
+
+    function jump() { 
+      if(y <= 32 && isPlaying) {
+        vy = jumpPower; 
+        playJumpSound();
+      } 
+    }
+    window.onkeydown = (e) => { if(e.code === 'Space') jump(); };
+
+    function startGame() {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      document.getElementById('start-overlay').classList.add('hidden');
+      isPlaying = true; score = 0; level = 1; speed = 5; spikeX = -50;
+      document.getElementById('score-val').textContent = "0";
+      loop();
+    }
+
+    function loop() {
+      if(!isPlaying) return;
+      vy += gravity; y += vy;
+      if(y < 30) { y = 30; vy = 0; }
+      document.getElementById('player').style.bottom = y + "px";
+      document.getElementById('player').style.transform = `rotate(${score * 2}deg)`;
+
+      let targetLevel = Math.floor(score / 100) + 1;
+      if(targetLevel > level) {
+        level = targetLevel; speed += 0.8;
+        document.getElementById('level-tag').textContent = "LEVEL " + level;
+      }
+
+      spikeX += speed;
+      if(spikeX > 450) { spikeX = -50; score += 20; document.getElementById('score-val').textContent = score; }
+      document.getElementById('spike').style.right = spikeX + "px";
+
+      if(spikeX > 310 && spikeX < 340 && y < 65) {
+        playGameOverSound();
+        gameOver();
+        return;
+      }
+      requestAnimationFrame(loop);
+    }
+
+    function gameOver() {
+      isPlaying = false;
+      const earnedCoin = Math.floor(score / 10);
+      const earnedXP = Math.floor(score / 5);
+      alert(`💥 GAME OVER!\n\nScore: ${score}\nCoins: +${earnedCoin}\nXP: +${earnedXP}`);
+      user.coin += earnedCoin; user.xp += earnedXP;
+      if(score > user.highScore) user.highScore = score;
+      saveData(); updateUI();
+      document.getElementById('start-overlay').classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
